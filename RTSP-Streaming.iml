@@ -7,6 +7,9 @@
       <sourceFolder url="file://$MODULE_DIR$/test" isTestSource="true" />
     </content>
     <orderEntry type="inheritedJdk" />
+    <orderEntry type="library" name="github.sarxos.webcam.capture" level="project" />
+    <orderEntry type="library" name="io.github.eduramiba.webcam.capture.driver.native" level="project" />
+    <orderEntry type="library" name="junit.jupiter" level="project" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>
