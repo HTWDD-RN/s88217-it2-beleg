@@ -16,8 +16,7 @@ public class Rtsp extends RtspDemo {
 
     @Override
     public boolean play() {
-        if (state != State.READY)
-        {
+        if (state != State.READY) {
             log.warning("RTSP State: " + state);
             return false;
         }
@@ -26,28 +25,28 @@ public class Rtsp extends RtspDemo {
         log.info("Wait for response...");
         int code = parse_server_response();
 
-        if(code != 200) {
+        if (code != 200) {
             log.warning("Invalid response");
             return false;
         } else {
-            state = State.READY;
-            log.info("New RTSP state: RUNNING");
+            state = State.PLAYING;
+            log.info("New RTSP state: PLAYING");
             return true;
         }
     }
 
     @Override
     public boolean pause() {
-        if (state != State.PLAYING)
-        {
+        if (state != State.PLAYING) {
             log.warning("RTSP State: " + state);
             return false;
         }
-        RTSPSeqNb++;  // increase RTSP sequence number for every RTSP request sent
+        RTSPSeqNb++;  
         send_RTSP_request("PAUSE");
         log.info("Wait for response...");
         int code = parse_server_response();
-        if(code != 200) {
+        
+        if (code != 200) {
             log.warning("Invalid response");
             return false;
         } else {
@@ -59,56 +58,84 @@ public class Rtsp extends RtspDemo {
 
     @Override
     public boolean teardown() {
-        if ((state != State.PLAYING) && (state != State.READY))
-        {
+        if ((state != State.PLAYING) && (state != State.READY)) {
             log.warning("RTSP State: " + state);
             return false;
         }
-        RTSPSeqNb++;  // increase RTSP sequence number for every RTSP request sent
+        RTSPSeqNb++; 
         send_RTSP_request("TEARDOWN");
         log.info("Wait for response...");
         int code = parse_server_response();
-        if(code != 200) {
+        
+        if (code != 200) {
             log.warning("Invalid response");
             return false;
         } else {
             state = State.INIT;
-            log.info("New RTSP state: READY");
+            log.info("New RTSP state: INIT");
             return true;
         }
     }
 
     @Override
     public void describe() {
+        RTSPSeqNb++; 
         send_RTSP_request("DESCRIBE");
-        log.info(String.valueOf(parse_server_response()));
+        log.info("Wait for response...");
+        int code = parse_server_response();
+        if (code != 200) {
+            log.warning("Invalid response for DESCRIBE");
+        }
     }
 
     @Override
     public void options() {
-
+        RTSPSeqNb++; 
+        send_RTSP_request("OPTIONS");
+        log.info("Wait for response...");
+        int code = parse_server_response();
+        if (code != 200) {
+            log.warning("Invalid response for OPTIONS");
+        }
     }
 
     @Override
     public void send_RTSP_request(String request_type) {
-        if(request_type.equals("SETUP"))
-        {
-            try {
-                RTSPBufferedWriter.write(request_type + url.toString() + "RTSP/1.0");
-                RTSPBufferedWriter.write("CSeq: " + RTSPSeqNb);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+        try {
+            String requestLine;
+            if (request_type.equals("OPTIONS")) {
+                requestLine = request_type + " * RTSP/1.0" + CRLF;
+            } else if (request_type.equals("SETUP")) {
+                requestLine = request_type + " " + url.toString() + "/trackID=0 RTSP/1.0" + CRLF;
+            } else {
+                requestLine = request_type + " " + url.toString() + " RTSP/1.0" + CRLF;
             }
-        }
-        else
-        {
-            try {s
-                RTSPBufferedWriter.write(request_type + url.toString() + "RTSP/1.0");
-                RTSPBufferedWriter.write("CSeq: " + RTSPSeqNb);
-                RTSPBufferedWriter.write("Session: " + RTSPid);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+            RTSPBufferedWriter.write(requestLine);
+            log.config(requestLine.trim()); 
+
+            String cseqLine = "CSeq: " + RTSPSeqNb + CRLF;
+            RTSPBufferedWriter.write(cseqLine);
+            log.config(cseqLine.trim());
+
+            if (request_type.equals("SETUP")) {
+                String transportLine = "Transport: RTP/AVP;unicast;client_port=" + RTP_RCV_PORT + "-" + (RTP_RCV_PORT + 1) + CRLF;
+                RTSPBufferedWriter.write(transportLine);
+                log.config(transportLine.trim());
             }
+
+            if (request_type.equals("PLAY") || request_type.equals("PAUSE") || request_type.equals("TEARDOWN")) {
+                String sessionLine = "Session: " + RTSPid + CRLF;
+                RTSPBufferedWriter.write(sessionLine);
+                log.config(sessionLine.trim());
+            }
+
+            RTSPBufferedWriter.write(CRLF);
+            
+            RTSPBufferedWriter.flush();
+
+        } catch (IOException e) {
+            log.severe("Exception caught: " + e);
+            throw new RuntimeException(e);
         }
     }
 }
