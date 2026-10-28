@@ -1,8 +1,10 @@
 package rtsp;
 
+import video.VideoMetadata;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.StringWriter;
 import java.net.URI;
 
 public class Rtsp extends RtspDemo {
@@ -133,4 +135,54 @@ public class Rtsp extends RtspDemo {
             throw new RuntimeException(e);
         }
     }
+
+    @Override
+    String getDescribe(VideoMetadata meta, int RTP_dest_port) {
+        StringWriter rtspHeader = new StringWriter();
+        StringWriter rtspBody = new StringWriter();
+
+        // Write the body first, so we can get the size later
+
+        // Session description
+        rtspBody.write("v=0" + CRLF); // protocol version
+        rtspBody.write("o=- 0 0 IN IP4 0.0.0.0" + CRLF); // owner/creator and session identifier
+        rtspBody.write("s=RTSP-Streaming" + CRLF); // session name
+
+        // Time description
+        rtspBody.write("t=0 0" + CRLF); // time the session is active
+
+        //Stream control
+        rtspBody.write("a=control:*" + CRLF); //HILFE
+
+        // Media description: MJPEG
+        rtspBody.write("m=video 0 RTP/AVP 26" + CRLF); // video media stream using RTP/AVP with payload type 26 (JPEG/MJPEG) on port 0 (unavailable)
+        rtspBody.write("a=control:trackID=0" + CRLF); //HILFE
+        rtspBody.write("a=rtpmap:" + MJPEG_TYPE + " JPEG/90000" + CRLF); // maps RTP payload type to JPEG video with 90,000 Hz RTP clock
+        rtspBody.write("a=framerate:" + meta.getFramerate() + CRLF); // video framerate
+
+        // Media description: H.264
+        rtspBody.write("m=video 0 RTP/AVP 96" + CRLF); //  media stream using RTP/AVP with payload type 96 (dynamic)  on port 0 (unavailable)
+        rtspBody.write("a=control:trackID=2" + CRLF); // example control track 2
+        rtspBody.write("a=rtpmap:96 H264/90000" + CRLF); // maps RTP payload type to H.264 video with 90,000 Hz RTP clock
+
+        // Media description: G.711 audio
+        rtspBody.write("m=audio 0 RTP/AVP 0" + CRLF);
+        rtspBody.write("a=control:trackID=1" + CRLF);
+        rtspBody.write("a=rtpmap:0 PCMU/8000" + CRLF);
+
+        // Duration of the video
+        rtspBody.write("a=range:npt=0-");
+        if (meta.getDuration() > 0.0) {
+            rtspBody.write(Double.toString(meta.getDuration()));
+        }
+        rtspBody.write(CRLF);
+
+        // RTSP response header
+        rtspHeader.write("Content-Type: application/sdp" + CRLF);
+        rtspHeader.write("Content-Length: " + rtspBody.toString().length() + CRLF);
+        rtspHeader.write(CRLF);
+
+        return rtspHeader.toString() + rtspBody.toString();
+    }
+
 }
