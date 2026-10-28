@@ -153,8 +153,8 @@ abstract class RtspDemo {
     // Wait for the response
     log.info("Wait for response...");
     int code = parse_server_response();
-    if (code == 404) {
-      log.warning("File not found");
+    if (code != 200) {
+      log.warning("Error: No 200, but: " + code);
       return false;
     } else {
       state = State.READY;

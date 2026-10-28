@@ -111,26 +111,21 @@ public class Rtsp extends RtspDemo {
                 requestLine = request_type + " " + url.toString() + " RTSP/1.0" + CRLF;
             }
             RTSPBufferedWriter.write(requestLine);
-            log.config(requestLine.trim()); 
 
             String cseqLine = "CSeq: " + RTSPSeqNb + CRLF;
             RTSPBufferedWriter.write(cseqLine);
-            log.config(cseqLine.trim());
 
             if (request_type.equals("SETUP")) {
                 String transportLine = "Transport: RTP/AVP;unicast;client_port=" + RTP_RCV_PORT + "-" + (RTP_RCV_PORT + 1) + CRLF;
                 RTSPBufferedWriter.write(transportLine);
-                log.config(transportLine.trim());
             }
 
             if (request_type.equals("PLAY") || request_type.equals("PAUSE") || request_type.equals("TEARDOWN")) {
                 String sessionLine = "Session: " + RTSPid + CRLF;
                 RTSPBufferedWriter.write(sessionLine);
-                log.config(sessionLine.trim());
             }
 
             RTSPBufferedWriter.write(CRLF);
-            
             RTSPBufferedWriter.flush();
 
         } catch (IOException e) {
