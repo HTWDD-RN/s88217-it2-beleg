@@ -1,11 +1,11 @@
 package rtsp;
 
-import video.VideoMetadata;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.net.URI;
+import video.VideoMetadata;
 
 public class Rtsp extends RtspDemo {
     public Rtsp(URI url, int rtpRcvPort) {
@@ -147,31 +147,32 @@ public class Rtsp extends RtspDemo {
         rtspBody.write("v=0" + CRLF); // protocol version
         rtspBody.write("o=- 0 0 IN IP4 0.0.0.0" + CRLF); // owner/creator and session identifier
         rtspBody.write("s=RTSP-Streaming" + CRLF); // session name
+        rtspBody.write("i=" + CRLF); // session information
 
         // Time description
         rtspBody.write("t=0 0" + CRLF); // time the session is active
 
-        //Stream control
-        rtspBody.write("a=control:*" + CRLF); //HILFE
+        // Stream control
+        rtspBody.write("a=control:*" + CRLF); // control attribute for whole session
 
         // Media description: MJPEG
-        rtspBody.write("m=video 0 RTP/AVP 26" + CRLF); // video media stream using RTP/AVP with payload type 26 (JPEG/MJPEG) on port 0 (unavailable)
-        rtspBody.write("a=control:trackID=0" + CRLF); //HILFE
+        rtspBody.write("m=video 0 RTP/AVP " + MJPEG_TYPE + CRLF); // video stream using RTP/AVP with payload type 26 (JPEG/MJPEG) on port 0
+        rtspBody.write("a=control:trackID=0" + CRLF); // control track 0 (MJPEG)
         rtspBody.write("a=rtpmap:" + MJPEG_TYPE + " JPEG/90000" + CRLF); // maps RTP payload type to JPEG video with 90,000 Hz RTP clock
         rtspBody.write("a=framerate:" + meta.getFramerate() + CRLF); // video framerate
 
         // Media description: H.264
-        rtspBody.write("m=video 0 RTP/AVP 96" + CRLF); //  media stream using RTP/AVP with payload type 96 (dynamic)  on port 0 (unavailable)
-        rtspBody.write("a=control:trackID=2" + CRLF); // example control track 2
+        rtspBody.write("m=video 0 RTP/AVP 96" + CRLF); // video stream using RTP/AVP with payload type 96 (dynamic) on port 0
+        rtspBody.write("a=control:trackID=2" + CRLF); // control track 2 (H.264)
         rtspBody.write("a=rtpmap:96 H264/90000" + CRLF); // maps RTP payload type to H.264 video with 90,000 Hz RTP clock
 
         // Media description: G.711 audio
-        rtspBody.write("m=audio 0 RTP/AVP 0" + CRLF);
-        rtspBody.write("a=control:trackID=1" + CRLF);
-        rtspBody.write("a=rtpmap:0 PCMU/8000" + CRLF);
+        rtspBody.write("m=audio 0 RTP/AVP 0" + CRLF); // audio stream using RTP/AVP with payload type 0 (PCMU) on port 0
+        rtspBody.write("a=control:trackID=1" + CRLF); // control track 1 (audio)
+        rtspBody.write("a=rtpmap:0 PCMU/8000" + CRLF); // maps RTP payload type to PCMU audio with 8,000 Hz RTP clock
 
         // Duration of the video
-        rtspBody.write("a=range:npt=0-");
+        rtspBody.write("a=range:npt=0-"); // playback duration range
         if (meta.getDuration() > 0.0) {
             rtspBody.write(Double.toString(meta.getDuration()));
         }
@@ -182,7 +183,7 @@ public class Rtsp extends RtspDemo {
         rtspHeader.write("Content-Length: " + rtspBody.toString().length() + CRLF);
         rtspHeader.write(CRLF);
 
-        return rtspHeader.toString() + rtspBody.toString();
+        return rtspHeader + rtspBody.toString();
     }
 
 }
