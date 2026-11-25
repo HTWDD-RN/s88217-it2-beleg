@@ -21,5 +21,12 @@
 
 ### Vergleich
 
--
+-in unserer App haben wir ca 17-21 Pakete pro Bild gemessen 
+-RTP Verlustrtate 2%: 3089 RTP, 139 Bilder, 50 frag, 2 veloren -> 37% verlustrate (Formel) -> 1,5% tatsächlicher verlust
+-RTP Verlustate 5%: 3383 RTP, 164 Bilder, 103 frag, 5 verloren -> 65% verlustrate (Formel), 3% tatsächlicher Bild-Verlust
+-RTP Verlustrate 10%: 3128 RTP, 168 Bilder, 140 frag, 18 verloren -> 94% Verlustrate (Fromel), 11% tatsächlicher Bildverlust
+-RTP Verlustrate 20%: 3151 RTP, 196 Bilder, 152 frag, 43 verloren -> 99% verlustrate (Formel), 22% tatsächlicher BIldverlust
+
+
+
 
