@@ -156,9 +156,10 @@ public class Rtsp extends RtspDemo {
         rtspBody.write("a=control:*" + CRLF); // control attribute for whole session
 
         // Media description: MJPEG
-        rtspBody.write("m=video 0 RTP/AVP " + MJPEG_TYPE + CRLF); // video stream using RTP/AVP with payload type 26 (JPEG/MJPEG) on port 0
+        rtspBody.write("m=video 0 RTP/AVP " + MJPEG_TYPE + " 127" + CRLF); // video stream using RTP/AVP with payload type 26 (JPEG/MJPEG) on port 0
         rtspBody.write("a=control:trackID=0" + CRLF); // control track 0 (MJPEG)
         rtspBody.write("a=rtpmap:" + MJPEG_TYPE + " JPEG/90000" + CRLF); // maps RTP payload type to JPEG video with 90,000 Hz RTP clock
+        rtspBody.write("a=rtpmap:127 ulpfec/90000" + CRLF);
         // rtspBody.write("a=mimetype:string;\"video/mjpeg\"" + CRLF);
         rtspBody.write("a=framerate:" + meta.getFramerate() + CRLF); // video framerate
 
