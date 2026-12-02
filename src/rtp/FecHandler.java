@@ -16,12 +16,16 @@ public class FecHandler extends FecHandlerDemo {
     boolean checkCorrection(int nr, HashMap<Integer, RtpPacket> mediaPackets) {
         //ist erhaltenes rtp paket in fec list enthalten
         Integer fecNumber = fecNr.get(nr);
-        if (fecNumber == null || !fecStack.containsKey(fecNumber)) {
+        if (fecNumber == null) {
             return false;
         }
 
         //gibt alle sequenznummern zurück die in einem fec block zusammengehören
         List<Integer> list = fecList.get(nr);
+        if (list == null) {
+            return false;
+        }
+
         int missing = 0;
         for (int seqNr : list) {
             //prüft ob ein paket aus dem fec block in den empfangenen paketen fehlt
