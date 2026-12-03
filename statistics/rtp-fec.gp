@@ -33,5 +33,16 @@ replot ARG1 using 1:5  w l  lw 3  title "PCC k=  6"
 replot ARG1 using 1:6  w l  lw 3  title "PCC k=12"
 replot ARG1 using 1:7  w l  lw 3  title "PCC k=24"
 replot ARG1 using 1:8  w l  lw 3  title "PCC k=48"
+
+p(x,k)=x*(1-(1-x)**k)
+
+replot p(x,2) lw 2 title "Theorie k=2"
+replot p(x,6) lw 2 title "Theorie k=6"
+replot p(x,12) lw 2 title "Theorie k=12"
+replot p(x,48) lw 2 title "Theorie k=48"
+
+replot f(p(x,2),5) lw 2 title "5 RTP/Bild mit FEC k=2"
+replot f(p(x,2),20) lw 2 title "20 RTP/Bild mit FEC k=2"
+
 # notitle
 pause -1
