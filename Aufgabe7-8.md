@@ -11,4 +11,9 @@
 
 ## Video Beobachtung
 
-* 
+* test
+
+# Aufgabe 8
+
+* ab 20 regelmäßige artefakte
+* ab 30 noch gut erkennbar aber unangenehm 
