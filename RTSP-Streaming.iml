@@ -11,5 +11,6 @@
     <orderEntry type="library" name="io.github.eduramiba.webcam.capture.driver.native" level="project" />
     <orderEntry type="library" name="junit.jupiter" level="project" />
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="library" name="core-3.5.4" level="project" />
   </component>
 </module>
