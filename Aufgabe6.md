@@ -1,69 +1,63 @@
-## Aufgabe 6
+## Aufgabe 6 – Leistungsfähigkeit des FEC-Verfahrens
 
 ### 6.1 Parameterwahl
 
-* Verlustrate von 10%, k = 2
-* 5063 RTPs, 619 verloren, 464 korrigiert, 155 nicht korrigiert
-* Ratio vor FEC: 0.110, nach FEC: 0.028
-
-Von den 619 verlorenen Paketen konnten 464 korrigiert werden.
-Das entspricht ca. 75%. Die tatsächliche Verlustrate konnte
-durch FEC von 11% auf 2,8% reduziert werden.
+* eingestellte Kanalverlustrate: 10 %, k = 2
+* 5063 RTPs empfangen, 619 verloren
+* davon 464 korrigiert (ca. 74,96 %), 155 nicht korrigiert
+* Ratio vor FEC: `0.110` (11,0 %), nach FEC: `0.028` (2,8 %)
 
 ### 6.2 Bestimmung der Verlustraten mittels Simulation
 
-| Drop Rate | k=2 | k=6 | k=12 | k=48 |
+Die Werte haben wir direkt aus der GUI abgelesen (Ratio nach FEC).
+
+| Kanalverlustrate | k = 2 | k = 6 | k = 12 | k = 48 |
 |---|---:|---:|---:|---:|
-| 0.02 | 0.001 | 0.002 | 0.012 | 0.019 |
-| 0.05 | 0.005 | 0.018 | 0.036 | 0.05 |
-| 0.1 | 0.02 | 0.06 | 0.088 | 0.1 |
-| 0.2 | 0.075 | 0.145 | 0.2 | 0.2 |
-| 0.4 | 0.265 | 0.39 | 0.4 | 0.4 |
+| 2 % | 0,1 % | 0,2 % | 1,2 % | 1,9 % |
+| 5 % | 0,5 % | 1,8 % | 3,6 % | 5,0 % |
+| 10 % | 2,0 % | 6,0 % | 8,8 % | 10,0 % |
+| 20 % | 7,5 % | 14,5 % | 20,0 % | 20,0 % |
+| 40 % | 26,5 % | 39,0 % | 40,0 % | 40,0 % |
 
-Die Werte wurden direkt aus der GUI abgelesen (Ratio nach FEC)
-und werden in Gnuplot dargestellt.
+Bei k = 2 werden auch bei höheren Verlustraten noch viele Pakete korrigiert. Bei k = 48 hilft FEC schon bei kleinen Verlustraten kaum. In größeren Gruppen fehlen häufiger mehrere Pakete.
 
-Bei k=2 werden auch bei höheren Verlustraten noch viele Pakete
-korrigiert. Bei k=48 ist schon bei kleinen Verlustraten kaum
-eine Verbesserung zu erkennen. Je größer k ist, desto höher
-ist die Wahrscheinlichkeit, dass mehrere Pakete innerhalb
-einer Gruppe verloren gehen.
+**Gnuplot-Diagramm für Aufgabe 6:** [rtp-fec-aufgabe6.gp](statistics/rtp-fec-aufgabe6.gp)
+
+**Messwerte:** [result.txt](statistics/result.txt)
+
+Das Diagramm zeigt die gemessenen und berechneten Restfehlerraten für alle vier Gruppengrößen und die Bilddefektwahrscheinlichkeiten für k = 2. Die Messwerte reichen bis 40 % Kanalverlust, die theoretischen Kurven von 0 bis 1.
+
+Start im Projektverzeichnis:
+
+```bash
+cd statistics
+gnuplot rtp-fec-aufgabe6.gp
+```
+
+Beide Skripte sind noch ungetestet. Gnuplot war auf dem Rechner nicht installiert.
 
 ### 6.3 Theoretische Betrachtung
 
-Beim XOR-Verfahren werden k Medienpakete durch ein zusätzliches
-Paritätspaket geschützt (p=1). Insgesamt werden also k+1 Pakete
-pro Gruppe übertragen. Geht mehr als ein Paket innerhalb dieser
-Gruppe verloren, ist keine vollständige Rekonstruktion mehr möglich.
+Beim XOR-Verfahren schützt ein Paritätspaket `k` Medienpakete. Fehlt mehr als eins der `k + 1` Pakete, lässt sich die Gruppe nicht mehr vollständig wiederherstellen.
 
-Nach Folie 11 der Vorlesung FEC-Einführung ergibt sich unter
-der Annahme unabhängiger Paketverluste folgende Formel für
-die Gruppenfehlerwahrscheinlichkeit:
+Bei unabhängigen Paketverlusten und der Kanalverlustrate `Pe` gilt (FEC-Einführung, Folie 11):
 
-* Kein Paketverlust: (1-Pe)^(k+1)
-* Genau ein Paketverlust: (k+1) * Pe * (1-Pe)^k
-* Gruppenfehler: Pg = 1 - ((1-Pe)^(k+1) + (k+1)*Pe*(1-Pe)^k)
+* kein Paketverlust: `(1 - Pe)^(k+1)`
+* genau ein Paketverlust: `(k+1) * Pe * (1 - Pe)^k`
+* mehr als ein Verlust (Gruppenfehler): `Pg = 1 - (1 - Pe)^(k+1) - (k+1) * Pe * (1 - Pe)^k`
 
-Da wir die Paketverlustwahrscheinlichkeit und nicht die
-Gruppenfehlerwahrscheinlichkeit benötigen, kann diese für
-kleine Fehlerraten nach Formel 3.7.3 angenähert werden:
+Für kleine Fehlerraten reicht `Pr ≈ Pg * dmin/k` (Formel 3.7.3 aus der [Aufgabenstellung](Aufgabenstellung.md)). Beim Parity-Check-Code gilt `dmin = 2`, also:
 
-* dmin = 2 (Parity-Check-Code)
-* Pr ≈ Pg * dmin/k
-* Pr ≈ Pg * 2/k
+`Pr ≈ Pg * 2/k`
 
-Eine genauere Berechnung ist möglich, wenn man ein einzelnes
-RTP-Paket betrachtet. Dieses kann nicht rekonstruiert werden,
-wenn es selbst und mindestens eines der übrigen k Pakete
-(einschließlich des Paritätspakets) verloren gehen.
+Für die genaue Restfehlerwahrscheinlichkeit `Pr` betrachten wir ein RTP-Paket. Es bleibt verloren, wenn es selbst und mindestens eins der übrigen `k` Pakete fehlen. Dazu zählt auch das Paritätspaket.
 
-* Pr = Pe * (1-(1-Pe)^k)
-* Gnuplot: p(x,k)=x*(1-(1-x)**k)
+* `Pr = Pe * (1 - (1 - Pe)^k)`
+* Gnuplot: `p(x,k)=x*(1-(1-x)**k)`
 
-Diese Formel wird für die theoretischen Werte im Diagramm
-verwendet, da sie auch bei höheren Verlustraten gültig ist.
+Die Formel gilt auch bei höheren Verlustraten:
 
-| Drop Rate | k=2 | k=6 | k=12 | k=48 |
+| Pe | k = 2 | k = 6 | k = 12 | k = 48 |
 |---|---:|---:|---:|---:|
 | 0.02 | 0.00079 | 0.00228 | 0.00431 | 0.01242 |
 | 0.05 | 0.00488 | 0.01325 | 0.02298 | 0.04574 |
@@ -71,57 +65,38 @@ verwendet, da sie auch bei höheren Verlustraten gültig ist.
 | 0.2 | 0.07200 | 0.14757 | 0.18626 | 0.20000 |
 | 0.4 | 0.25600 | 0.38134 | 0.39913 | 0.40000 |
 
-#### Vergleich
+Vergleich mit 6.2 bei 10 % Paketverlust:
 
-Die theoretischen Werte stimmen in ihrer Tendenz mit den
-gemessenen Werten überein. Bei 10% Paketverlust und k=2
-liegt der theoretische Wert bei 1,9% und der gemessene
-Wert aus 6.2 bei 2%.
+* k = 2: fast gleich, theoretisch 1,9 %, gemessen 2,0 %
+* k = 12: größere Abweichung, theoretisch ca. 7,2 %, gemessen 8,8 %
 
-Bei k=12 sind die Abweichungen teilweise größer.
-Bei 10% Paketverlust wurden 8,8% gemessen, theoretisch
-ergeben sich ca. 7,2%.
+Mögliche Gründe: zufällige Verluste, Messdauer und Unterschiede zwischen eingestellter und tatsächlicher Verlustrate.
 
-Die Abweichungen können durch zufällige Paketverluste,
-die Dauer der Messung und Unterschiede zwischen der
-eingestellten und tatsächlichen Verlustrate entstehen.
+Kleine Gruppen korrigieren besser, haben aber mehr Overhead: ein FEC-Paket auf `k` Medienpakete, also `1/k`.
 
-Kleine Gruppengrößen haben eine bessere Fehlerkorrektur,
-dafür aber auch einen höheren Overhead (p/k).
-
-| Gruppengröße | Overhead |
-|---|---:|
-| k=2 | 50% |
-| k=6 | 16,67% |
-| k=12 | 8,33% |
-| k=48 | 2,08% |
+| Gruppengröße | Zusätzlicher Overhead bezogen auf Medienpakete |
+|---:|---:|
+| 2 | 50 % |
+| 6 | 16,67 % |
+| 12 | 8,33 % |
+| 48 | 2,08 % |
 
 ### 6.4 Bilddefektwahrscheinlichkeit
 
-Wie in Aufgabe 4 gilt ein Bild als verloren, wenn mindestens
-ein RTP-Paket des Bildes fehlt. Bei FEC wird anstelle der
-Kanalverlustrate die Restfehlerwahrscheinlichkeit nach FEC
-verwendet.
+Wie in [Aufgabe 4](Aufgabe4.md) reicht ein fehlendes Paket für einen Bilddefekt. Bei `n` RTPs pro Bild rechnen wir mit `Pr` statt `Pe`:
 
-* Ohne FEC: f(x,n)=1-(1-x)**n
-* Mit FEC: b(x,k,n)=1-(1-p(x,k))**n
-* n = Anzahl der RTP-Pakete pro Bild
+`Pb ≈ 1 - (1 - Pr)^n`
 
-Beispiel für 10% Kanalverlustrate und k=2:
+Das ist eine Näherung, weil die Restfehler in einer FEC-Gruppe nicht unabhängig sind.
 
-| RTPs pro Bild | ohne FEC | mit FEC |
+Beispiel für 10 % Kanalverlustrate und k = 2:
+
+| RTPs pro Bild | Ohne FEC | Mit FEC |
 |---|---:|---:|
-| 1 | 10,00% | 1,90% |
-| 5 | 40,95% | 9,15% |
-| 20 | 87,84% | 31,86% |
+| 1 | 10,00 % | 1,90 % |
+| 5 | 40,95 % | 9,15 % |
+| 20 | 87,84 % | 31,86 % |
 
-Je mehr RTP-Pakete ein Bild enthält, desto höher ist die
-Wahrscheinlichkeit eines Bilddefekts. Durch FEC kann diese
-deutlich reduziert werden. Bei 20 RTPs pro Bild sinkt die
-theoretische Bilddefektwahrscheinlichkeit von ca. 88% auf 32%.
+Mit mehr RTPs pro Bild steigt die Wahrscheinlichkeit für einen Bilddefekt. Bei 20 RTPs senkt FEC sie von ca. 88 % auf 32 %.
 
-Die Rechnung mit FEC ist nur eine Näherung, da die
-Restfehler innerhalb einer FEC-Gruppe nicht unbedingt
-unabhängig voneinander sind.
-
-
+Für ein RTP pro Bild gilt die Restfehlerkurve für k = 2. Für 5 und 20 RTPs nutzt Gnuplot `f(p(x,2),5)` und `f(p(x,2),20)`.
