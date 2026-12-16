@@ -21,17 +21,10 @@ set xrange [0:1]
 set yrange [0:1]
 #plot ARG1 with line linewidth 3 title ARG2
 
-plot ARG1 with line linewidth 3 title "1 Frame/B."
-replot f(x,2) lw 2 title "2 Frame/B."
-replot f(x,5) lw 2 title "5 Frame/B."
-replot f(x,10) lw 2 title "10 Frame/B."
-replot f(x,20) lw 2 title "20 Frame/B."
 # FEC
-replot ARG1 using 1:3  w l  lw 3  title "PCC k=  2"
-replot ARG1 using 1:4  w l  lw 3  title "PCC k=  3"
+plot ARG1 using 1:3  w l  lw 3  title "PCC k=  2"
 replot ARG1 using 1:5  w l  lw 3  title "PCC k=  6"
 replot ARG1 using 1:6  w l  lw 3  title "PCC k=12"
-replot ARG1 using 1:7  w l  lw 3  title "PCC k=24"
 replot ARG1 using 1:8  w l  lw 3  title "PCC k=48"
 
 p(x,k)=x*(1-(1-x)**k)

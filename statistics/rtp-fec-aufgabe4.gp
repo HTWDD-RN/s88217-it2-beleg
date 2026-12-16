@@ -1,0 +1,31 @@
+#!/usr/local/bin/gnuplot --persist
+
+THIRD=ARG3
+print "script name        : ", ARG0
+print "first argument     : ", ARG1
+print "third argument     : ", THIRD 
+print "number of arguments: ", ARGC 
+
+ARG1="result.txt"
+
+set title "Ausfallstellenkorrektur mittels Parity-Check-Codes"
+#set key title "Parameter"
+set xlabel "P_e (Kanal)"
+set ylabel "P_e (Bild)"
+set grid
+set key right bottom
+#
+# Formel:
+f(x,n)=1-(1-x)**n
+set xrange [0:1]
+set yrange [0:1]
+#plot ARG1 with line linewidth 3 title ARG2
+
+plot f(x,1) with line linewidth 3 title "1 Frame/B."
+replot f(x,2) lw 2 title "2 Frame/B."
+replot f(x,5) lw 2 title "5 Frame/B."
+replot f(x,10) lw 2 title "10 Frame/B."
+replot f(x,20) lw 2 title "20 Frame/B."
+
+# notitle
+pause -1
