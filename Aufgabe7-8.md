@@ -1,7 +1,5 @@
 ## Aufgabe 7 – Generierung von Restart-Markern
 
-Restart-Marker für jede MCU-Zeile mit `jpegtran`:
-
 ```bash
 jpegtran -restart 1 -copy none -outfile restart.jpg original.jpg
 ```
@@ -9,14 +7,14 @@ jpegtran -restart 1 -copy none -outfile restart.jpg original.jpg
 * `-restart 1`: Restart-Marker zwischen den MCU-Zeilen
 * `-copy none`: keine Metadaten vom Ausgangsbild übernehmen
 
-Danach haben wir mit einem Hexeditor Fehler in beide JPEGs eingebaut und die Bilder verglichen.
+Fehler mit dem Hexeditor in beide JPEGs eingefügt:
 
 | Ohne Restart-Marker | Mit Restart-Markern |
 |---|---|
 | ![JPEG ohne Restart-Marker mit grauer unterer Bildhälfte](images/htw-0080.jpeg) | ![JPEG mit Restart-Markern und einem gestörten Streifen im unteren Bildbereich](images/restart.jpg) |
 | ab etwa der Bildmitte alles grau | unten ein gestörter Streifen, darunter Bildinhalt wieder erkennbar |
 
-Ohne Restart-Marker kann ein Fehler das ganze restliche Bild betreffen. Am nächsten intakten Restart-Marker kann sich der Decoder wieder synchronisieren.
+Ohne Marker kann sich der Fehler bis zum Bildende ausbreiten. Am nächsten intakten Restart-Marker kann der Decoder wieder einsteigen.
 
 Weiteres Beispiel mit Restart-Markern:
 
@@ -30,15 +28,18 @@ Weiteres Beispiel mit Restart-Markern:
 | Farben und Positionen im restlichen Bild korrekt | Farbfehler und verschobene Bildinhalte |
 | Bildinhalt noch gut erkennbar | Bildinhalt teilweise kaum erkennbar |
 
-Restart-Marker verhindern keine Paketverluste, begrenzen aber die Störung auf die betroffenen Bildstreifen.
+Die Pakete fehlen trotzdem. Mit Restart-Markern bleibt die Störung auf einzelne Streifen begrenzt.
 
 ## Aufgabe 8 – Fehlerkaschierung
 
-`setTransparency()` in [JpegDisplay.java](src/JpegDisplay.java) kopiert für jeden fehlenden Streifen die Pixel an derselben Stelle aus dem Vorgängerbild.
+`setTransparency()` in [JpegDisplay.java](src/JpegDisplay.java): fehlende Streifen an derselben Stelle aus dem Vorgängerbild kopieren
 
-Beim Demovideo ist eine MCU-Zeile 16 Pixel hoch. Wir kopieren ab `slice * 16` über die ganze Bildbreite. `Math.min()` begrenzt den letzten Streifen bei 360 Pixeln Bildhöhe auf 8 Pixelzeilen.
+* Streifenhöhe: 16 Pixel pro MCU-Zeile, ab `slice * 16` über die volle Bildbreite
+* letzte Zeile bei 360 Pixeln Bildhöhe nur 8 Pixel hoch (`Math.min()`)
+
+Videoanzeige:
 
 * ab etwa 20 % Paketverlust regelmäßig sichtbare Artefakte
 * bei etwa 30 % Bildinhalt noch gut erkennbar, aber unangenehm anzusehen
 
-Für ein weitgehend störungsfreies Bild lag die Grenze also unter etwa 20 %. Ob Fehlerkaschierung und FEC mit `k = 2` dabei gleichzeitig aktiv waren, steht nicht in den Notizen.
+Weitgehend störungsfrei also nur unter etwa 20 %. Eine eigene Grenze für Fehlerkaschierung mit FEC (`k = 2`) lässt sich daraus nicht ableiten.

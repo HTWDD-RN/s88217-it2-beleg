@@ -11,13 +11,14 @@
 | 50 % | kaum noch fehlerfreie Bilder, nicht mehr anzusehen | halber Bildschirm voller Balken, Inhalt noch ansatzweise erkennbar, kaum noch anzusehen |
 | über 75 % | fast nur noch „Lost Image“ | fast nur noch „Lost Image“ oder überwiegend graue Balken |
 
-* ohne Restart-Marker: ab 1 % schon zu störend, um das Video anderen zu zeigen, ab 20–30 % geht der Zusammenhang verloren
+* ohne Restart-Marker: schon bei 1 % störend, ab 20–30 % geht der Zusammenhang verloren
 * mit Restart-Markern: ab 2–5 % störende Balken, Zusammenhang bis 40–50 % erkennbar
 
 ### Bildverlust
 
-Fehlt ein RTP-Paket, zählt das Bild als verloren. Bei unabhängigen Verlusten kommen alle `n` Pakete mit der Wahrscheinlichkeit `(1 - Pe)^n` an. `Pe` ist die Kanalverlustrate.
+Ein fehlendes RTP-Paket reicht für einen Bildverlust. Bei unabhängigen Verlusten gilt für `n` RTPs pro Bild und die Kanalverlustrate `Pe`:
 
+* alle Pakete kommen an: `(1 - Pe)^n`
 * Bildverlustwahrscheinlichkeit: `Pb = 1 - (1 - Pe)^n`
 * Gnuplot: `f(x,n)=1-(1-x)**n`
 
@@ -31,8 +32,6 @@ Fehlt ein RTP-Paket, zählt das Bild als verloren. Bei unabhängigen Verlusten k
 
 **Gnuplot-Diagramm für Aufgabe 4:** [rtp-fec-aufgabe4.gp](statistics/rtp-fec-aufgabe4.gp)
 
-Für die Übersicht haben wir die Gnuplot-Vorlage des Professors auf die Aufgaben 4 und 6 aufgeteilt. Hier sind die fünf theoretischen Kurven ohne FEC.
-
 Start im Projektverzeichnis:
 
 ```bash
@@ -42,7 +41,7 @@ gnuplot rtp-fec-aufgabe4.gp
 
 ### Vergleich mit der Simulation
 
-Die Werte haben wir nach einigen Sekunden aus der GUI abgelesen. Für den Anteil zählen wir fragmentierte und fehlende Bilder zusammen.
+GUI-Werte nach wenigen Sekunden. Beeinträchtigt = fragmentiert + fehlend
 
 | Kanalverlustrate | Empfangene RTPs | Bilder | Fragmentiert | Fehlend | Beeinträchtigte Bilder (Anteil) |
 |---|---:|---:|---:|---:|---:|
@@ -51,11 +50,11 @@ Die Werte haben wir nach einigen Sekunden aus der GUI abgelesen. Für den Anteil
 | 10 % | 3128 | 168 | 140 | 18 | 158 (94,05 %) |
 | 20 % | 3151 | 196 | 152 | 43 | 195 (99,49 %) |
 
-Ohne die fragmentierten Bilder wären es bei 2 % Paketverlust nur 2 von 139 (1,44 %) und bei 10 % nur 18 von 168 (10,71 %).
+Vergleich bei angenommenen 20 RTPs pro Bild:
 
-Vergleich mit der Rechnung für 20 RTPs pro Bild:
+* 2 % Paketverlust: 37,41 % gemessen, 33,24 % berechnet
+* 10 % Paketverlust: 94,05 % gemessen, 87,84 % berechnet
 
-* 2 % Paketverlust: 37,41 % beeinträchtigte Bilder statt 33,24 %
-* 10 % Paketverlust: 94,05 % statt 87,84 %
+Nur die fehlenden Bilder zu zählen wäre zu wenig: 1,44 % bzw. 10,71 %.
 
-Die 17–21 RTPs pro Bild waren nur geschätzt. Die Bildgröße schwankt und die GUI zählt schon RTPs für Bilder im Jitterpuffer. Die genaue Anzahl pro Bild lässt sich so nicht ablesen. Auch die kurze Messdauer und zufällige Verluste können die Abweichungen erklären.
+Die 17–21 RTPs pro Bild sind nur grob geschätzt. Die Bildgröße schwankt und der RTP-Zähler erfasst auch Pakete für Bilder im Jitterpuffer. Dazu kommen die kurze Messdauer und zufällige Verluste.

@@ -1,8 +1,8 @@
 ## Aufgabe 5 – Implementierung des FEC-Schutzes
 
-Ergänzungen in [FecHandler.java](src/rtp/FecHandler.java):
+Korrektur möglich, wenn das FEC-Paket da ist und genau ein Medienpaket der Gruppe fehlt.
 
-* `checkCorrection()`: über `fecNr` und `fecList` die Gruppe ermitteln und fehlende Medienpakete zählen
-* `correctRtp()`: FEC-Paket aus `fecStack` holen, mit `addRtp()` die erhaltenen Pakete der Gruppe per XOR verrechnen und mit `getLostRtp()` das fehlende Paket rekonstruieren
+[FecHandler.java](src/rtp/FecHandler.java) mit den vorgegebenen Methoden aus [FecPacket.java](src/rtp/FecPacket.java):
 
-Die XOR-Berechnung ist in [FecPacket.java](src/rtp/FecPacket.java) vorgegeben. Die Korrektur klappt nur, wenn das FEC-Paket da ist und genau ein Medienpaket fehlt.
+* `checkCorrection()`: Gruppe über `fecNr` und `fecList` ermitteln, fehlende Pakete zählen
+* `correctRtp()`: FEC-Paket aus `fecStack` per `addRtp()` mit den empfangenen Paketen XOR-verrechnen, fehlendes Paket über `getLostRtp()` rekonstruieren

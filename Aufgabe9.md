@@ -7,30 +7,27 @@
 * S-Nummer: `88217`
 * Infowort (jede Ziffer modulo 8): `(0, 0, 2, 1, 7)`
 * Generatorpolynom: `g(x) = x² + 6x + 3`
-
-Wie in der Vorlesung sind die Koeffizienten nach aufsteigenden Exponenten geordnet. Die beiden Prüfsymbole `(1, 6)` stehen vor dem Infowort.
-
-Codewort: `(1, 6, 0, 0, 2, 1, 7)`
+* Prüfsymbole vor dem Infowort: `(1, 6)`
+* Codewort: `(1, 6, 0, 0, 2, 1, 7)`
 
 ![Händische Rechnung: Generatorpolynom, Prüfsymbole und Codewort](images/aufgabe9-1.png)
 
 ## Ausfallstellenkorrektur
 
-Die letzten beiden Ziffern der S-Nummer modulo 7 ergeben die Ausfallpositionen 1 und 0. Für die Syndromberechnung setzen wir die beiden fehlenden Symbole auf 0.
-
+* Ausfallpositionen aus den letzten beiden Ziffern der S-Nummer: `1 mod 7 = 1`, `7 mod 7 = 0`
 * Empfangswort: `(X, X, 0, 0, 2, 1, 7)`
-* Syndrom: `S₁ = 6`, `S₂ = 4`
+* Syndrom mit 0 an beiden Ausfallstellen: `S₁ = 6`, `S₂ = 4`
 * berechnete Fehlerwerte: `e₁ = 6`, `e₀ = 1`
-
-Damit ergibt sich wieder das ursprüngliche Codewort `(1, 6, 0, 0, 2, 1, 7)`.
+* rekonstruiertes Codewort: `(1, 6, 0, 0, 2, 1, 7)`
 
 ![Händische Rechnung: Syndrom, Fehlerwerte und rekonstruiertes Codewort](images/aufgabe9-2.png)
 
 ## Programmierung
 
-In [RSCodierung.java](src/RSCodierung.java) nutzen wir den Encoder und Decoder von ZXing. Da ZXing als JAR eingebunden ist, legen wir GF(8) direkt mit `new GenericGF(0b1011, 8, 1)` an. `0b1011` steht für `x³ + x + 1`, die Generatorbasis ist 1.
-
-In der Vorlesung beginnen wir mit dem niedrigsten Polynomexponenten, ZXing mit dem höchsten. Deshalb drehen wir das Infowort vor der Codierung um. Für den Vergleich mit der händischen Rechnung drehen wir das erzeugte Codewort wieder um.
+* [RSCodierung.java](src/RSCodierung.java): Encoder und Decoder von ZXing
+* ZXing als JAR, deshalb GF(8) direkt über `new GenericGF(0b1011, 8, 1)` mit `x³ + x + 1` und Generatorbasis 1
+* Vorlesung: niedrigster Exponent zuerst, ZXing: höchster zuerst
+* deshalb Infowort vor der Codierung umdrehen, Codewort zum Vergleich wieder zurückdrehen
 
 | Darstellung | Codewort |
 |---|---|
@@ -38,13 +35,15 @@ In der Vorlesung beginnen wir mit dem niedrigsten Polynomexponenten, ZXing mit d
 | ZXing umgedreht | `(1, 6, 0, 0, 2, 1, 7)` |
 | Händische Rechnung | `(1, 6, 0, 0, 2, 1, 7)` |
 
-Das Ergebnis ist gleich, nur die Reihenfolge der Symbole unterscheidet sich. Die Ausfallpositionen 1 und 0 liegen bei ZXing an den Indizes 5 und 6.
+Gleiches Codewort, nur andere Reihenfolge. Die Positionen 1 und 0 entsprechen bei ZXing den Indizes 5 und 6.
 
-Mit den zwei Prüfsymbolen unseres RS-Codes können wir entweder einen Fehler an unbekannter Position oder zwei Ausfälle an bekannten Positionen korrigieren. Bei der händischen Rechnung kennen wir beide Positionen und müssen nur die fehlenden Werte berechnen.
+Zwei Prüfsymbole reichen für einen Fehler an unbekannter Stelle oder zwei Ausfälle an bekannten Stellen. Der `ReedSolomonDecoder` nimmt aber keine Ausfallpositionen entgegen. Deshalb höchstens acht Versuche:
 
-Dem `ReedSolomonDecoder` von ZXing können wir die Ausfallpositionen nicht direkt übergeben. Deshalb probieren wir an der ersten Stelle die Werte 0 bis 7 aus und setzen die zweite auf 0. Sobald der erste Wert stimmt, bleibt höchstens ein Fehler übrig. Den kann `decoder.decode()` korrigieren.
+* an der ersten Stelle 0 bis 7 durchprobieren, die zweite auf 0 setzen
+* stimmt der erste Wert, bleibt für `decoder.decode()` höchstens ein Fehler
+* Ergebnis nur übernehmen, wenn alle empfangenen Symbole gleich bleiben und erneutes Codieren dasselbe Codewort ergibt
 
-Wir übernehmen das Ergebnis nur, wenn alle empfangenen Symbole unverändert geblieben sind und die erneute Codierung dasselbe Codewort ergibt. So reichen höchstens acht Versuche und wir brauchen keinen eigenen Decoder. Das Original nutzen wir erst danach zum Vergleich.
+Das Original dient nur zum Vergleich am Ende.
 
 Konsolenausgabe:
 
